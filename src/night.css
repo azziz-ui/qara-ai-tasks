@@ -1,0 +1,50 @@
+/* Reuse the same low-resolution landscape as the cover. */
+#root{isolation:isolate}
+.landscape{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ink);overflow:hidden;opacity:var(--dusk,0)}
+.landscape::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#7b9e60 1px,transparent 1.5px),radial-gradient(#598448 1px,transparent 1.5px),radial-gradient(#4e6845 1px,transparent 1.5px);background-position:8px 61px,90px 18px,30px 150px;background-size:173px 151px,247px 263px,318px 229px;opacity:.53}
+.landscape .city{width:max(108vw,75vh);max-width:none;right:0;bottom:0;mask-image:none;opacity:clamp(0,calc(var(--dusk) * 2 - 1),1);transform:translateY(calc(36% - var(--dusk) * 36%))}
+#root:has(.landscape) footer{margin-top:clamp(165px,29vw,580px)}
+#root:has(.landscape) .hero{border-radius:calc(26px * (1 - var(--dusk)))}
+#root:has(.landscape) :is(.figures,.taskCard,.empty,.filter,.filterButton,.views,.how){transition:background-color .35s,color .2s,border-color .3s,transform .2s}
+.night :is(.catalog,.how,.figures,footer){--sub:#c4cdc4;--line:#415043;--muted:#849486;color:#fff}
+.night .figures,.night .taskCard,.night .empty{background:#151c18f5;border-color:#39443a}
+.night .taskCard:is(:hover,:focus-within){border-color:var(--lime)}
+.night .taskCard .star,.night .demo,.night .toolbar .quiet{color:var(--sub)}
+.night .taskCard .star:hover,.night .taskCard .star[aria-pressed=true]{color:var(--lime);background:#253022}
+.night .taskCard .openTask{background:var(--lime);color:var(--ink)}
+.night .taskCard .openTask svg{color:var(--ink)}
+.night .taskCard .openTask:hover{background:var(--bright)}
+.night .figures .pixelIcon{filter:drop-shadow(0 0 1px #fff)}
+.night .catalog :is(.filter,.filterButton,.secondary,.views){background:#1f2721;color:white}
+.night .catalog .filter:hover,.night .catalog .filter.chosen{border-color:var(--lime);color:var(--lime)}
+.night .catalogSearch input[type=search]{background:#1f2721;color:white}
+.night .catalog select option{background:#fff;color:var(--ink)}
+.night .views button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.night .views button:not([aria-pressed=true]):hover,.night .how summary:hover,.night footer button:hover{color:var(--lime)}
+.night .how{background:#101612eb;border-radius:22px;box-shadow:0 0 0 24px #101612eb}
+.night .how .levels button:last-child{background:#293529;outline:1px solid #5c7457;outline-offset:-1px}
+.night footer{color:var(--light);border-top:none;text-shadow:0 1px 4px black;background:#090d0aeb;box-shadow:0 0 0 100vmax #090d0aeb;clip-path:inset(0 -100vmax)}
+.night footer button{text-shadow:inherit}
+.night .catTitle{color:white;text-shadow:0 2px 4px #101211}
+.night .catTitle .number{text-shadow:none}
+.profileBtn{gap:6px;white-space:nowrap;max-width:132px}
+.profileBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profileBtn:hover{text-decoration:underline;text-underline-offset:4px}
+.account,.account form{display:grid;gap:14px;min-width:0}
+.account .switch button{flex:1;min-height:39px;font-size:14px}
+.accountHint,.profileName{display:flex;align-items:center;gap:12px;font-size:14px}
+.profileName{padding:15px 18px;border-radius:12px;background:var(--pale);font-weight:750;font-size:18px;overflow-wrap:anywhere}
+.account label{display:grid;gap:6px;color:var(--ink);font-size:14px;font-weight:650}
+.account input:not([type=checkbox]){background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:46px;width:100%;margin:0;padding:10px 13px;font-size:16px;min-width:0}
+.account input[name=password]{padding-right:50px}
+.account small{font-size:12px;line-height:1.4;color:var(--sub);margin-top:-8px}
+.account form .reveal{height:46px;min-height:46px;width:46px;margin-top:-60px;position:relative;bottom:14px;justify-self:end;align-self:end;z-index:1;color:var(--sub)}
+.account .copyGuest{display:flex;align-items:center;font-weight:500}
+.account input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.account [role=alert]{color:var(--bad);font-size:14px}
+@media(max-width:1160px){.profileBtn{max-width:95px}.locale{gap:13px}.headAction{padding-inline:11px}}
+@media(max-width:1050px){.headAction{display:none}.shell{gap:22px}}
+@media(max-width:850px){.profileBtn{max-width:74px}.shell{gap:16px}nav{gap:12px}}
+@media(max-width:740px){.locale{gap:10px}.night .how{box-shadow:0 0 0 10px #101612eb}.landscape .city{right:-23vw;width:160vw}.night .how{border-radius:10px}.account .switch button{font-size:13px}}
+@media(max-width:389px){.profileBtn{max-width:56px;font-size:13px;min-height:40px}.profileBtn svg{display:none}.locale{gap:6px}}
+@media(prefers-reduced-motion:reduce){.landscape .city{transform:none}}

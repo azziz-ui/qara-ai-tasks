@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {ArrowRight, Bookmark, Boxes, ChartNoAxesColumnIncreasing, ChevronDown, Clock3, Crosshair, Languages, LayoutGrid, List, SlidersHorizontal, X, Info, Braces, Database, Activity} from 'lucide-react'
+import {ArrowRight, Bookmark, Boxes, ChartNoAxesColumnIncreasing, ChevronDown, Clock3, Crosshair, Languages, LayoutGrid, List, SlidersHorizontal, X, Info, Braces, Database, Activity, Search, ArrowUpDown, ListChecks} from 'lucide-react'
 import {tasks} from './tasks.ts'
 import {category,level,type Progress,type T,type Patch} from './state.ts'
 import type {Task,Lang} from './model.ts'
@@ -32,16 +32,40 @@ export function Catalog(props:Common & {saved:boolean,about:()=>void}){
     {name:'level',title:t('Сложность','Күрделілік'),icon:ChartNoAxesColumnIncreasing,options:tasks.map(x=>[String(x.level),level(x.level,t)])},
     {name:'hours',title:t('Время','Уақыт'),icon:Clock3,options:tasks.map(x=>[String(x.hours),x.hours+' '+h])},
     {name:'threshold',title:t('Порог','Меже'),icon:Crosshair,options:[85,90,95].map(x=>[String(x),'≥ '+x+'%'])},
-    {name:'language',title:t('Язык данных','Дерек тілі'),icon:Languages,options:['RU','KZ','JSON'].map(x=>[x,x])}
+    {name:'language',title:t('Язык данных','Дерек тілі'),icon:Languages,options:['RU','KZ','JSON'].map(x=>[x,x])},
+    {name:'progress',title:t('Прогресс','Барысы'),icon:ListChecks,options:[
+      ['new',t('Не начаты','Басталмаған')],['draft',t('Черновики','Жобалар')],
+      ['checked',t('Проверены','Тексерілген')],['review',t('На ревью','Талдауға жіберілген')]
+    ]}
   ]
-  const shown=tasks.filter(x=>(!saved||progress[x.id]?.saved)&&(!filters.stack||filters.stack===x.id)
-    &&(!filters.level||+filters.level===x.level)&&(!filters.hours||+filters.hours===x.hours)
-    &&(!filters.threshold||+filters.threshold===x.threshold)&&(!filters.language||x.languages.includes(filters.language)))
-  const count=Object.values(filters).filter(Boolean).length
+  const sorts=[
+    ['',t('По умолчанию','Әдепкі рет')],
+    ['hours',t('Сначала короткие','Алдымен қысқалары')],
+    ['-hours',t('Сначала долгие','Алдымен ұзақтары')],
+    ['threshold',t('Порог по возрастанию','Меже өсу ретімен')],
+    ['-threshold',t('Порог по убыванию','Меже кему ретімен')]
+  ]
+  const {query='',sort='',...active}=filters
+  const count=Object.values(active).filter(Boolean).length
+  const canReset=!!(count||query||sort)
+  const terms=query.toLowerCase().split(/\s+/).filter(Boolean)
   const desc={
     triage:t('Найдите в сообщениях на русском и казахском номер заказа и адрес. Верните их в формате JSON.','Орысша және қазақша хабарламалардан тапсырыс нөмірі мен мекенжайды тауып, JSON пішімінде қайтарыңыз.'),
     rag:t('Укажите цену или срок доставки со ссылкой на источник. Если данных нет, откажитесь от ответа.','Жеткізу бағасын не мерзімін көрсетіп, дереккөзге сілтеме беріңіз. Дерек болмаса, жауаптан бас тартыңыз.'),
     guard:t('Проверьте время ответа и расход токенов. Блокируйте операции при превышении лимита.','Жауап уақытын және токен шығынын тексеріңіз. Шектен асқан операцияны бұғаттаңыз.')
+  }
+  const shown=tasks.filter(task=>{
+    const item=progress[task.id]
+    const status=item?.review?'review':item?.best!==undefined?'checked':item?.code!==undefined?'draft':'new'
+    const text=[task.title[lang],desc[task.id],task.brief[lang],task.stack,category(task,t)].join(' ').toLowerCase()
+    return (!saved||item?.saved)&&(!active.stack||active.stack===task.id)
+      &&(!active.level||+active.level===task.level)&&(!active.hours||+active.hours===task.hours)
+      &&(!active.threshold||+active.threshold===task.threshold)&&(!active.language||task.languages.includes(active.language))
+      &&(!active.progress||active.progress===status)&&terms.every(term=>text.includes(term))
+  })
+  if(sort){
+    const key=sort.endsWith('hours')?'hours':'threshold'
+    shown.sort((a,b)=>(a[key]-b[key])*(sort.startsWith('-')?-1:1))
   }
   return <>
     {!saved&&<PracticeHero t={t} about={about}/>}
@@ -49,6 +73,20 @@ export function Catalog(props:Common & {saved:boolean,about:()=>void}){
     <div className="between catTitle">
       {saved?<h1 aria-live="polite" aria-atomic="true">{t('Избранное','Таңдаулы')} <span className="number">{shown.length}</span></h1>:<h2 aria-live="polite" aria-atomic="true">{t('Каталог задач','Тапсырмалар каталогы')} <span className="number" key={shown.length}>{shown.length}</span></h2>}
       <button className="quiet demo" onClick={about}><Info/>{t('Компании и задачи тестовые','Компаниялар мен тапсырмалар оқу үшін жасалған')}</button>
+    </div>
+    <div className="catalogSearchRow">
+      <label className="catalogSearch">
+        <Search aria-hidden/>
+        <input type="search" data-testid="search" aria-label={t('Поиск задач','Тапсырмаларды іздеу')}
+          placeholder={t('Название, описание, стек или сфера','Атауы, сипаттамасы, стек немесе сала')}
+          value={query} onChange={e=>update({...filters,query:e.target.value})}/>
+      </label>
+      <label className={'filter catalogSort'+(sort?' chosen':'')}>
+        <ArrowUpDown aria-hidden/>{sorts.find(([v])=>v===sort)?.[1]}<ChevronDown aria-hidden/>
+        <select data-testid="sort" aria-label={t('Сортировка','Сұрыптау')} value={sort} onChange={e=>update({...filters,sort:e.target.value})}>
+          {sorts.map(([v,label])=><option key={v} value={v}>{label}</option>)}
+        </select>
+      </label>
     </div>
     <div className="toolbar">
       <button className="secondary filterButton" onClick={()=>expand(!expanded)} aria-expanded={expanded} aria-controls="catalog-filters"><SlidersHorizontal/>{t('Фильтры','Сүзгілер')} {count||''}</button>
@@ -61,7 +99,7 @@ export function Catalog(props:Common & {saved:boolean,about:()=>void}){
           </select>
         </label>)}
       </div>
-      {count>0&&<button className="quiet" onClick={()=>update({})}><X/>{t('Сбросить','Тазарту')}</button>}
+      {canReset&&<button className="quiet" onClick={()=>update({})}><X/>{t('Сбросить','Тазарту')}</button>}
       <div className="switch views">
         <button aria-pressed={!list} aria-label={t('Сетка','Тор')} onClick={()=>view(false)}><LayoutGrid/></button>
         <button aria-pressed={list} aria-label={t('Список','Тізім')} onClick={()=>view(true)}><List/></button>
@@ -81,8 +119,8 @@ export function Catalog(props:Common & {saved:boolean,about:()=>void}){
         </article>
       })}
     </div>
-    {!shown.length&&<div className="empty"><h3>{saved&&!count?t('Здесь будут ваши закладки','Бетбелгілеріңіз осы жерде көрінеді'):t('Нет подходящих задач','Сәйкес тапсырма жоқ')}</h3>
-      {count?<button className="secondary" onClick={()=>update({})}>{t('Сбросить фильтры','Сүзгілерді тазарту')}</button>:
+    {!shown.length&&<div className="empty"><h3>{saved&&!canReset?t('Здесь будут ваши закладки','Бетбелгілеріңіз осы жерде көрінеді'):t('Нет подходящих задач','Сәйкес тапсырма жоқ')}</h3>
+      {canReset?<button className="secondary" onClick={()=>update({})}>{t('Сбросить фильтры','Сүзгілерді тазарту')}</button>:
       <a className="secondary" href="#">{t('Перейти к каталогу','Каталогқа өту')}</a>}</div>}
     </section>
     {!saved&&<Questions t={t}/>}

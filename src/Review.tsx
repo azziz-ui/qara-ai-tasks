@@ -20,13 +20,13 @@ function Request(props:Common & {task:Task,review:Review}){
   }
   return <div className="request">
     <h3><CheckCircle2/>{reviewLabel(r.status,t)}</h3>
-    <p>{t('Демо-запрос в этом браузере. Компания его не получала.','Бұл браузердегі демо өтінім. Компанияға жіберілген жоқ.')}</p>
+    <p>{t('Запрос в демо-очереди. Компания его не получала.','Өтінім демо кезекте. Компанияға жіберілген жоқ.')}</p>
     <p className="small">{new Date(r.date).toLocaleDateString(lang==='ru'?'ru-KZ':'kk-KZ')} / {r.metrics.accuracy}% / {r.demo?t('С эталоном','Үлгімен'):t('Свой код','Өз кодыңыз')}</p>
     <div className="url">{r.link}</div>
     {r.status==='invite'&&<p className="success">{t('Демо-приглашение на групповой разбор. Подготовьте один сложный пример и объясните своё решение. Встреча не назначена.','Топтық талдауға демо шақыру. Бір күрделі мысал дайындап, шешімді түсіндіріңіз. Кездесу тағайындалмады.')}</p>}
     {r.status==='revise'&&<p className="warning">{t('Добавьте обработку ещё одного граничного случая и отправьте решение повторно.','Тағы бір шеткі жағдайды өңдеп, шешімді қайта жіберіңіз.')}</p>}
     <details><summary><UserRoundCheck/>{t('Режим инженера • демо','Инженер режимі • демо')}</summary>
-      <p>{t('Проверьте отправленную версию и выберите ответ. Он изменит статус только на этом устройстве.','Жіберілген нұсқаны қарап, жауапты таңдаңыз. Күйі тек осы құрылғыда өзгереді.')}</p>
+      <p>{t('Проверьте отправленную версию и выберите ответ. Статус изменится в демо-очереди.','Жіберілген нұсқаны қарап, жауапты таңдаңыз. Күйі демо кезекте өзгереді.')}</p>
       <pre>{r.code}</pre>
       <div className="actions">
         <button className="primary" disabled={r.status==='invite'} onClick={()=>decide('invite')}>{t('Пригласить на разбор','Талдауға шақыру')}</button>
@@ -63,7 +63,7 @@ export function ReviewForm(props:Common & {task:Task}){
         change('');setError(false)
         notify(t('Запрос добавлен в демо-очередь','Өтінім демо кезекке қосылды'))
       }} noValidate>
-      <p>{t('Запрос попадёт в локальную очередь демо-инженера. Отсюда можно экспортировать его для реального разбора.','Өтінім демо инженердің жергілікті кезегіне түседі. Нақты талдау үшін оны экспорттай аласыз.')}</p>
+      <p>{t('Запрос попадёт в очередь демо-инженера. Отсюда можно экспортировать его для реального разбора.','Өтінім демо инженердің кезегіне түседі. Нақты талдау үшін оны экспорттай аласыз.')}</p>
       <label>{t('Ссылка на решение или GitHub','Шешім немесе GitHub сілтемесі')}
         <input type="url" inputMode="url" placeholder="https://github.com/…" autoComplete="off" spellCheck={false} required aria-invalid={error}
         value={url} onChange={e=>{change(e.target.value);setError(false)}}/></label>
@@ -79,7 +79,7 @@ export function ProgressView(props:Common & {clear:()=>void,storageIssue?:boolea
   return <section className="progress">
     <div className="between"><h1>{t('Мой прогресс','Нәтижелерім')}</h1>
       {(props.storageIssue||Object.keys(progress).length>0)&&<button className="quiet" onClick={clear}><Trash2/>{t('Очистить данные','Деректерді тазарту')}</button>}</div>
-    <p>{t('Черновики и запросы хранятся только в этом браузере.','Жобалар мен өтінімдер тек осы браузерде сақталады.')}</p>
+    <p>{t('Гостевые черновики и запросы остаются в этом браузере.','Қонақтың жобалары мен өтінімдері осы браузерде сақталады.')}</p>
     {!active.length&&<div className="empty"><FileCode2/><h3>{t('Пока нет решений','Әзірге шешім жоқ')}</h3>
       <a className="primary" href="#">{t('Выбрать задачу','Тапсырма таңдау')}<ArrowRight/></a></div>}
     {active.map(task=>{
@@ -90,6 +90,6 @@ export function ProgressView(props:Common & {clear:()=>void,storageIssue?:boolea
         {e.review&&<Request {...props} task={task} review={e.review}/>}
       </article>
     })}
-    {tasks.filter(x=>progress[x.id]?.complaint!==undefined).map(x=><p className="warning" key={x.id}>{x.title[lang]} — {t('жалоба сохранена локально','шағым құрылғыда сақталды')}. {props.t('Причина','Себеп')} — {[t('Личные данные','Жеке деректер'),t('Личная встреча','Оңаша кездесу'),t('Неоплачиваемая работа','Ақысыз жұмыс'),t('Ошибка задания','Тапсырма қатесі')][progress[x.id]!.complaint!]}</p>)}
+    {tasks.filter(x=>progress[x.id]?.complaint!==undefined).map(x=><p className="warning" key={x.id}>{x.title[lang]} — {t('жалоба сохранена','шағым сақталды')}. {props.t('Причина','Себеп')} — {[t('Личные данные','Жеке деректер'),t('Личная встреча','Оңаша кездесу'),t('Неоплачиваемая работа','Ақысыз жұмыс'),t('Ошибка задания','Тапсырма қатесі')][progress[x.id]!.complaint!]}</p>)}
   </section>
 }

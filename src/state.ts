@@ -23,7 +23,7 @@ export type Patch = (id:Task['id'], partial:Partial<Entry>)=>void
 export type T = (ru:string,kk:string)=>string
 export const language = (lang:Lang):T => (ru,kk)=>lang==='ru'?ru:kk
 export const storageKey = 'qara.tasks.1'
-type State = {lang:Lang,progress:Progress,issue?:'unavailable'|'damaged'}
+export type State = {lang:Lang,progress:Progress,issue?:'unavailable'|'damaged'}
 const record=(v:unknown):v is Record<string,unknown> =>
   !!v && typeof v==='object' && !Array.isArray(v)
 const percent=(v:unknown):v is number => typeof v==='number' && v>=0 && v<=100
@@ -61,6 +61,11 @@ export function initial():State {
   let raw
   try {raw=localStorage.getItem(storageKey)}
   catch {return {...state,issue:'unavailable'}}
+  return decodeState(raw)
+}
+
+export function decodeState(raw:string|null):State {
+  const state:State={lang:'ru',progress:{}}
   if(raw===null)return state
   let data:unknown
   try {data=JSON.parse(raw)}
@@ -87,11 +92,15 @@ export function initial():State {
   return state
 }
 
+export function encodeState({lang,progress}:State) {
+  return JSON.stringify({lang,progress},(key,v)=>key==='report'?undefined:v)
+}
+
 export function persist({lang,progress}:State){
   try {
     if(!Object.keys(progress).length)localStorage.removeItem(storageKey)
     if(lang!=='ru'||Object.keys(progress).length)
-      localStorage.setItem(storageKey,JSON.stringify({lang,progress},(key,v)=>key==='report'?undefined:v))
+      localStorage.setItem(storageKey,encodeState({lang,progress}))
     return true
   } catch {return false}
 }

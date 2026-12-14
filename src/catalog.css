@@ -5,6 +5,14 @@
 .number{display:inline-grid;place-items:center;min-width:33px;height:33px;font-size:16px;color:var(--ink);letter-spacing:0;border-radius:50%;background:var(--lime);animation:pop .2s ease-out}
 .quiet.demo{font-size:13px;font-weight:550;color:var(--sub);gap:6px}
 .demo svg{width:16px;height:16px}
+.catalogSearchRow{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.catalogSearch{position:relative;flex:1;min-width:0}
+.catalogSearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sub);pointer-events:none}
+.catalogSearch input[type=search]{margin:0;min-height:44px;border:1px solid var(--line);border-radius:11px;padding:9px 12px 9px 42px;font-size:14px}
+.catalogSearch input::placeholder{color:var(--sub);opacity:1}
+.catalogSearch input:focus{border-color:var(--accentBorder)}
+.catalogSort{min-width:222px}
+.catalogSort svg:last-of-type{margin-inline-start:auto}
 .toolbar{margin-bottom:25px;flex-wrap:wrap}
 .filters{gap:8px;flex-wrap:wrap}
 .filter{position:relative;border:1px solid var(--line);border-radius:11px;background:#fff;padding:0 13px;gap:8px;min-height:43px;white-space:nowrap;font-weight:600}
@@ -61,6 +69,11 @@
  .catTitle h2,.catTitle h1{font-size:clamp(25px,6vw,32px);gap:10px}
  .number{height:27px;min-width:27px;font-size:14px}
  .quiet.demo{min-height:32px;justify-content:flex-start;text-align:left;font-size:12px}
+ .catalogSearchRow{flex-wrap:wrap;gap:8px;margin-bottom:8px}
+ .catalogSearch{flex-basis:100%}
+ .catalogSearch input[type=search]{font-size:16px}
+ .catalogSearch input::placeholder{font-size:13px}
+ .catalogSort{width:100%}
  .toolbar{gap:8px;margin-bottom:16px}
  .filter{min-height:44px;font-size:13px}.filterButton{padding:0 12px}
  .taskGrid:not(.list){grid-template-columns:1fr}
