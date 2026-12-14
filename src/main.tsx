@@ -1,12 +1,14 @@
 import {createRoot} from 'react-dom/client'
 import {useState, useEffect, useRef, type ReactNode} from 'react'
-import {Bookmark, ChartNoAxesColumn, Layers, MapPin, X, Flag, ShieldCheck, Check, ArrowUpRight, Trash2, Globe2} from 'lucide-react'
+import {Bookmark,ChartNoAxesColumn,Layers,MapPin, X, Flag, ShieldCheck, Check, ArrowUpRight, Trash2} from 'lucide-react'
 import {tasks} from './tasks.ts'
 import {initial,language,persist,updateEntry, type Patch, type T} from './state.ts'
 import {Catalog} from './Catalog.tsx'
 import {Workspace} from './Workspace.tsx'
 import {ProgressView} from './Review.tsx'
 import './style.css'
+import './practice.css'
+import './catalog.css'
 
 function Modal({title,close,children,t}:{title:string,close:()=>void,children:ReactNode,t:T}){
   const ref=useRef<HTMLDialogElement>(null)
@@ -32,7 +34,7 @@ function App(){
   const task=tasks.find(item=>item.id===route)
   const patch:Patch=(id,update)=>set(old=>({...old,progress:{...old.progress,[id]:updateEntry(old.progress[id],update)}}))
   useEffect(()=>{
-    function move(){ go(location.hash.slice(1));show('');window.scrollTo(0,0) }
+    function move(){ go(location.hash.slice(1));show('');window.scrollTo({top:0,behavior:"instant"}) }
     window.addEventListener('hashchange',move)
     return ()=>window.removeEventListener('hashchange',move)
   },[])
@@ -47,11 +49,16 @@ function App(){
     loaded.current=state
     setError(persist(state)?undefined:'unavailable')
   },[state])
+  useEffect(()=>{
+    if(route==='catalog') document.getElementById('catalog')?.scrollIntoView({behavior:'instant'})
+  },[route])
   const links=[
-    {id:'',icon:Layers,text:t('Каталог','Каталог')},
+    {id:'catalog',icon:Layers,text:t('Каталог','Каталог')},
     {id:'saved',icon:Bookmark,text:t('Избранное','Таңдаулы')},
     {id:'progress',icon:ChartNoAxesColumn,text:t('Мой прогресс','Нәтижелерім')}
   ]
+  const draft=tasks.find(a=>progress[a.id]?.code!==undefined&&!progress[a.id]?.review)
+  const entryTask=draft??tasks.find(a=>!progress[a.id]?.review)??tasks[0]
   const reasons=[t('Требуют личные данные','Жеке деректер сұрайды'),t('Предлагают личную встречу','Оңаша кездесуді ұсынады'),t('Предлагают неоплачиваемую работу','Ақысыз жұмыс ұсынады'),t('Ошибка в условии или тесте','Шартта немесе тестте қате бар')]
   const [reason,setReason]=useState(0)
   const [reportId,choose]=useState(tasks[0].id)
@@ -59,14 +66,19 @@ function App(){
   const complaint=()=>{choose(task?.id??tasks[0].id);setReason(0);show('report')}
   return <>
     <a className="skip" href="#main" onClick={e=>{e.preventDefault(); document.querySelector('main')?.focus()}}>{t('К содержанию','Мазмұнға өту')}</a>
-    <header><div className="wrap shell">
-      <a className="brand" href="#"><img width="34" height="34" src="./mark.svg" alt=""/>Qara AI</a>
+    <header className="wrap"><div className="shell">
+      <a className="brand" href="#"><img width="38" height="38" src="./mark.svg" alt=""/>Qara AI</a>
       <nav aria-label={t('Основное меню','Басты мәзір')}>{links.map(({id,icon:Icon,text})=>
-        <a key={id} href={'#'+id} aria-current={route===id||task&&id===''?'page':undefined}><Icon/>{text}</a>)}</nav>
+        <a key={id} href={'#'+id} onClick={e=>{
+          if(id==='catalog'&&(!route||route==='catalog')){
+            e.preventDefault();document.getElementById('catalog')?.scrollIntoView()
+          }
+        }} aria-current={route===id||!route&&id==='catalog'?'page':undefined}><Icon/>{text}</a>)}</nav>
       <div className="locale"><span className="location"><MapPin/>{t('Караганда','Қарағанды')}</span>
-        <Globe2 className="mobileGlobe"/>
         <div className="switch">{(['ru','kk'] as const).map(l=>
           <button key={l} aria-pressed={lang===l} onClick={()=>{notify('');set(a=>({...a,lang:l}))}}>{l==='ru'?'RU':'KZ'}</button>)}</div>
+        {task?<a className="lime headAction" href="#catalog">{t('Все задачи','Барлық тапсырмалар')}</a>:
+          <button className="lime headAction" onClick={()=>{location.hash=entryTask.id}}>{draft?t('Продолжить','Жалғастыру'):t('Начать практику','Практиканы бастау')}<ArrowUpRight/></button>}
       </div>
     </div></header>
     <main id="main" className="wrap" tabIndex={-1}>

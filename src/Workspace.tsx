@@ -105,7 +105,7 @@ export function Workspace(props:Common & {task:Task,complaint:()=>void}){
     <button className="quiet" onClick={complaint}><Flag/>{t('Пожаловаться на задачу','Тапсырмаға шағымдану')}</button>
   </div>
   return <section className="workspace">
-    <a href="#" className="back"><ArrowLeft/>{t('Все задачи','Барлық тапсырмалар')}</a>
+    <a href="#catalog" className="back"><ArrowLeft/>{t('Все задачи','Барлық тапсырмалар')}</a>
     <div className="between workHead"><div><h1>{task.title[lang]}</h1><TaskMeta task={task} t={t}/></div><Star {...props}/></div>
     <div className="workGrid">
       <div ref={output} className="panel output">
