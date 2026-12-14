@@ -1,0 +1,12 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.work/
+.taste-skill/
+.hallmark/
+.playwright-cli/
+.superpowers/
+*.zip
+.env*
+

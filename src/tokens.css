@@ -1,0 +1,12 @@
+@font-face{font-family:Manrope;src:url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212}
+@font-face{font-family:Manrope;src:url('@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2') format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;src:url('@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2') format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+:root{
+ --sans:Manrope,Arial,sans-serif;--mono:Consolas,'Courier New',monospace;
+ --ink:#101211;--white:#fff;--bg:#fafbf9;--lime:#b8fa45;--bright:#caff70;
+ --sub:#545a56;--muted:#898e89;--line:#dfe2dd;--soft:#f1f3ef;
+ --raised:#303531;--light:#d5d9d4;--code:#e3ecdc;--gutter:#9da89c;
+ --focus:#6c9b14;--accentBorder:#a4ce55;--pale:#f2ffdc;--ok:#346407;
+ --bad:#a13b28;--error:#fff2ed;--overlay:rgba(8,10,9,.55);
+ --shadow:0 1px 4px rgba(0,0,0,.12);--lift:0 6px 24px rgba(12,20,12,.07);
+}
